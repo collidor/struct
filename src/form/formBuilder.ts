@@ -1,7 +1,7 @@
 // oxlint-disable typescript/no-explicit-any
-import type { StructDescriptor } from '../types/ast'
-import { FormStructSchema } from './builders/formStruct'
-import { field } from './field'
+import type { StructDescriptor } from "../types/ast";
+import { FormStructSchema } from "./builders/formStruct";
+import { field } from "./field";
 import {
   textInput,
   textarea,
@@ -26,7 +26,8 @@ import {
   switchInput,
   multiselect,
   keyValue,
-} from './widgets'
+  custom,
+} from "./widgets";
 import {
   row,
   grid,
@@ -36,7 +37,7 @@ import {
   split,
   steps,
   wizard,
-} from './nodes/layout'
+} from "./nodes/layout";
 import {
   heading,
   text,
@@ -46,21 +47,21 @@ import {
   button,
   computedDisplay,
   slot,
-} from './nodes/uiOnly'
-import { when, unless } from './nodes/conditional'
-import { createFormController } from './controller/formController'
-import type { FormNodeTree, FormContext } from './types'
+} from "./nodes/uiOnly";
+import { when, unless } from "./nodes/conditional";
+import { createFormController } from "./controller/formController";
+import type { FormNodeTree, FormContext } from "./types";
 
 export interface FormStructBuilderFn {
   <const N extends string, TShape extends Record<string, any>>(
     name: N,
     shape?: TShape,
     descriptor?: Partial<StructDescriptor>,
-  ): FormStructSchema<TShape> & { readonly __name: N }
+  ): FormStructSchema<TShape> & { readonly __name: N };
   <TShape extends Record<string, any>>(
     shape?: TShape,
     descriptor?: Partial<StructDescriptor>,
-  ): FormStructSchema<TShape>
+  ): FormStructSchema<TShape>;
 }
 
 const createFormStruct: FormStructBuilderFn = ((
@@ -68,16 +69,16 @@ const createFormStruct: FormStructBuilderFn = ((
   shapeOrDescriptor?: any,
   maybeDescriptor?: any,
 ) => {
-  if (typeof nameOrShape === 'string') {
-    const shape = shapeOrDescriptor ?? {}
+  if (typeof nameOrShape === "string") {
+    const shape = shapeOrDescriptor ?? {};
     const schema = new FormStructSchema(shape, {
       name: nameOrShape,
       ...maybeDescriptor,
-    })
-    return (schema as any).named(nameOrShape)
+    });
+    return (schema as any).named(nameOrShape);
   }
-  return new FormStructSchema(nameOrShape, shapeOrDescriptor)
-}) as FormStructBuilderFn
+  return new FormStructSchema(nameOrShape, shapeOrDescriptor);
+}) as FormStructBuilderFn;
 
 export const f = {
   // Data schemas come from s.*; fields and widgets describe presentation.
@@ -106,6 +107,7 @@ export const f = {
   switchInput,
   multiselect,
   keyValue,
+  custom,
 
   // 3. Layout Containers (transparent in data shape, grouped in UI)
   row,
@@ -138,7 +140,6 @@ export const f = {
     values: Record<string, unknown> = {},
     context?: Partial<FormContext>,
   ): FormNodeTree => schema.toFormTree(values, context),
+};
 
-}
-
-export const form = f
+export const form = f;

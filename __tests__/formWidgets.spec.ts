@@ -56,7 +56,7 @@ describe("form widgets", () => {
       expect(numberInput().kind).toBe("number");
       expect(slider().kind).toBe("slider");
       expect(range().kind).toBe("range");
-      expect(custom().kind).toBe("custom");
+      expect(custom({ name: "any" }).kind).toBe("custom");
 
       for (const w of [
         textInput(),

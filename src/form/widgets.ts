@@ -886,6 +886,8 @@ export type CollectionFormWidget =
   | MultiselectWidget<readonly unknown[]>
   | ComboboxFormWidget;
 
+export type CustomFormWidget<TValue = any> = CustomWidget<TValue, any>;
+
 /** Discriminated (on `kind`) union of every standalone form widget. */
 export type FormWidget =
   | StringFormWidget
@@ -895,7 +897,7 @@ export type FormWidget =
   | RecordFormWidget
   | NumericFormWidget
   | CollectionFormWidget
-  | CustomWidget<unknown>;
+  | CustomFormWidget<unknown>;
 
 /** Extracts the widget with a given `kind`. */
 export type FormWidgetOfKind<K extends FormWidgetKind> = Extract<
@@ -906,22 +908,23 @@ export type FormWidgetOfKind<K extends FormWidgetKind> = Extract<
 /** Union of widgets that can edit a field of value type `TValue` (nullish ignored). */
 export type WidgetForValue<TValue> = [NonNullable<TValue>] extends [never]
   ? never
-  : [NonNullable<TValue>] extends [Date]
-    ? DateFormWidget
-    : [NonNullable<TValue>] extends [boolean]
-      ? BooleanFormWidget
-      : [NonNullable<TValue>] extends [string]
-        ? | StringFormWidget
-          | DateFormWidget
-          | ChoiceFormWidget
-          | ComboboxFormWidget
-        : [NonNullable<TValue>] extends [number]
-          ? NumericFormWidget | ChoiceFormWidget
-          : [NonNullable<TValue>] extends [readonly unknown[]]
-            ? CollectionFormWidget
-            : [NonNullable<TValue>] extends [Record<string, unknown>]
-              ? RecordFormWidget
-              : never;
+  : | CustomFormWidget<NonNullable<TValue>>
+    | ([NonNullable<TValue>] extends [Date]
+        ? DateFormWidget
+        : [NonNullable<TValue>] extends [boolean]
+          ? BooleanFormWidget
+          : [NonNullable<TValue>] extends [string]
+            ? | StringFormWidget
+              | DateFormWidget
+              | ChoiceFormWidget
+              | ComboboxFormWidget
+            : [NonNullable<TValue>] extends [number]
+              ? NumericFormWidget | ChoiceFormWidget
+              : [NonNullable<TValue>] extends [readonly unknown[]]
+                ? CollectionFormWidget
+                : [NonNullable<TValue>] extends [Record<string, unknown>]
+                  ? RecordFormWidget
+                  : never);
 
 /**
  * Resolves to `W` when widget `W` can edit a field of value type `TValue`,
@@ -1081,9 +1084,9 @@ export function keyValue<
 }
 
 export function custom<
-  TValue,
+  TValue = any,
   const TProps extends CustomWidgetProps = CustomWidgetProps,
->(props: TProps = {} as TProps): CustomWidget<TValue, TProps> {
+>(props: TProps): CustomWidget<TValue, TProps> {
   return new CustomWidget<TValue, TProps>(props);
 }
 
